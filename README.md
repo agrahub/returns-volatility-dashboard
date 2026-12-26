@@ -1,30 +1,29 @@
-# [PROJECT NAME]
+# Returns Volatility Dashboard
 
-> [A concise, one- or two-sentence description explaining what the project does and the problem it addresses.]
+> A modular, tested Python calculation library and interactive web dashboard for transparent multi-ticker return and volatility analysis.
 
 ---
 
 ## Table of Contents
 
-- [Overview](#overview)
-- [Features](#features)
-- [Demo / Screenshots](#demo--screenshots)
-- [Architecture & Methodology](#architecture--methodology)
-- [Technology Stack](#technology-stack)
-- [Prerequisites](#prerequisites)
-- [Installation](#installation)
-- [Usage](#usage)
-- [Configuration](#configuration)
-- [Project Structure](#project-structure)
-- [Documentation](#documentation)
-- [Testing & Validation](#testing--validation)
-- [Deployment](#deployment)
-- [Limitations](#limitations)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-- [License](#license)
-- [Acknowledgements](#acknowledgements)
-- [Contact](#contact)
+- [Overview](#1-overview)
+- [Features](#2-features)
+- [Demo / Screenshots](#3-demo--screenshots)
+- [Architecture & Methodology](#4-architecture--methodology)
+- [Technology Stack](#5-technology-stack)
+- [Prerequisites](#6-prerequisites)
+- [Installation](#7-installation)
+- [Usage](#8-usage)
+- [Configuration](#9-configuration)
+- [Project Structure](#10-project-structure)
+- [Documentation](#11-documentation)
+- [Testing & Validation](#12-testing--validation)
+- [Deployment](#13-deployment)
+- [Limitations](#14-limitations)
+- [Roadmap](#15-roadmap)
+- [Contributing](#16-contributing)
+- [License](#17-license)
+- [Contact](#18-contact)
 
 ---
 
@@ -32,216 +31,136 @@
 
 ## 1.1. Introduction
 
-[Provide a more detailed introduction to the project, its purpose, and its general functionality.]
+Returns Volatility Dashboard retrieves historical equity and benchmark index prices via `yfinance`, cleans and aligns time-series data, computes foundational return and risk metrics, and visualizes comparisons interactively. The calculation package is strictly decoupled from the Streamlit UI so it can be reused and unit-tested independently.
 
 ## 1.2. Motivation
 
-[Explain why this project was developed and what problem, limitation, or opportunity motivated its creation.]
+Built to explore Quantitative Finance from a Quant Developer perspective—replacing untestable notebooks and black-box tools with transparent, documented, and well-tested software.
 
 ## 1.3. Objectives
 
-- [Objective 1]
-- [Objective 2]
-- [Objective 3]
+- Expose exact methodology choices (simple vs. log returns, price basis, missing-data alignment, annualization).
+- Provide clean multi-ticker and benchmark comparisons (defaults: `BBCA.JK`, `GOOGL`, benchmark `^JKSE`).
+- Maintain `>85%` `pytest` coverage on the calculation library.
 
 ## 1.4. Intended Audience
 
-[Identify the intended users, developers, researchers, or other stakeholders.]
+Technical recruiters, hiring managers, quantitative finance beginners, and retail investors exploring historical stock risk/return behavior.
 
 ---
 
 # 2. Features
 
-Describe the primary capabilities and functionalities of the project.
-
-- [Feature 1]: [Brief description]
-- [Feature 2]: [Brief description]
-- [Feature 3]: [Brief description]
+- **Multi-Ticker & Benchmark Comparison:** Compare multiple equities alongside a benchmark (defaults: `BBCA.JK`, `GOOGL`, benchmark `^JKSE`, 3-year lookback).
+- **Configurable Methodology:** Toggle data frequency (daily/weekly/monthly), price basis (`Close` vs. `Adj Close`), missing-data handling (`drop` vs. `ffill`), return type (simple vs. log), annualization factor (`252`/`52`/`12` defaults), and rolling volatility window (in observations).
+- **Core Visualizations & Metrics:** Historical price, period returns, cumulative returns, rolling volatility, returns histogram, maximum drawdown, annualized return (CAGR), and sample volatility (`ddof=1`).
 
 ---
 
 # 3. Demo / Screenshots
 
-[Include screenshots, GIFs, videos, sample outputs, hardware photographs, or other visual demonstrations.]
-
-**Example:**
-
-[Optional: Provide a link to a live demonstration, video, or interactive deployment.]
+- **Live Demo:** `[TBD — Streamlit Community Cloud / Cloudflare custom domain URL after deployment]`
+- **Screenshots:** `[TBD — Add screenshots after UI implementation]`
 
 ---
 
 # 4. Architecture & Methodology
 
-## 4.1. System Architecture
+The repository separates pure data-loading and quantitative calculation modules (`src/returns_volatility_dashboard/data.py`, `metrics.py`) from visualization builders (`charts.py`) and the Streamlit UI (`app.py`).
 
-[Provide a high-level explanation of the system architecture and its major components.]
-
-**Architecture Diagram:**
-
-[Insert architecture diagram / Mermaid diagram]
-
-## 4.2. Workflow
-
-[Explain the general operational workflow, data flow, or processing pipeline.]
-
-**Workflow Diagram:**
-
-[Insert flowchart / sequence diagram]
-
-## 4.3. Methodology / Technical Approach
-
-[Describe important algorithms, mathematical models, engineering methods, processing techniques, or design approaches used in the project.]
+Detailed mathematical formulas and assumptions will be documented in `docs/methodology.md` during implementation.
 
 ---
 
 # 5. Technology Stack
 
-List the primary technologies, frameworks, libraries, tools, and components used.
-
-| Technology / Tool | Version   | Purpose   |
-| ----------------- | --------- | --------- |
-| [Technology 1]    | [Version] | [Purpose] |
-| [Technology 2]    | [Version] | [Purpose] |
-| [Technology 3]    | [Version] | [Purpose] |
-
-_For hardware-oriented projects, include relevant microcontrollers, sensors, ICs, instruments, and electronic components._
+| Technology / Tool       | Version           | Purpose                               |
+| ----------------------- | ----------------- | ------------------------------------- |
+| Python                  | `>=3.12`          | Core language                         |
+| `pandas` / `numpy`      | Latest compatible | Time-series and numerical computation |
+| `yfinance`              | Latest compatible | Market data retrieval                 |
+| `plotly`                | Latest compatible | Interactive charts                    |
+| `streamlit`             | Latest compatible | Web dashboard UI                      |
+| `pytest` / `pytest-cov` | Latest compatible | Unit testing and coverage             |
+| `ruff`                  | Latest compatible | Linting and formatting                |
 
 ---
 
 # 6. Prerequisites
 
-Describe the requirements that must be satisfied before installing or using the project.
-
-## 6.1. Software Requirements
-
-- [Operating System]
-- [Programming Language and Version]
-- [Required Runtime / Framework]
-- [Additional Dependencies]
-
-## 6.2. Hardware Requirements
-
-_Applicable to projects involving physical hardware._
-
-| Component     | Minimum Specification | Purpose   |
-| ------------- | --------------------- | --------- |
-| [Component 1] | [Specification]       | [Purpose] |
-| [Component 2] | [Specification]       | [Purpose] |
-
-## 6.3. External Dependencies
-
-[List required external services, APIs, datasets, packages, or other resources.]
+- `uv`
+- Python `>=3.12`
+- Git
+- Internet access (for fetching live data via `yfinance`)
 
 ---
 
 # 7. Installation
 
-Provide step-by-step instructions for obtaining and setting up the project.
-
-## 7.1. Clone the Repository
-
-```
-git clone https://github.com/username/project-name.git
-cd project-name
+```bash
+git clone https://github.com/agrahub/returns-volatility-dashboard.git
+cd returns-volatility-dashboard
+uv sync
+uv run pre-commit install  # optional: enables ruff + pyright checks on git commit
 ```
 
-## 7.2. Install Dependencies
-
-[Provide the appropriate commands for installing project dependencies.]
-
-```
-# Example
-pip install -r requirements.txt
-```
-
-## 7.3. Additional Setup
-
-[Describe additional configuration, environment setup, hardware connections, database initialization, or other required preparation.]
+_(Note: `pyproject.toml` and package files will be created during repository initialization.)_
 
 ---
 
 # 8. Usage
 
-Explain how to operate or interact with the project.
-
-## 8.1. Quick Start
-
-[Provide the simplest possible example demonstrating how to run or use the project.]
-
+```bash
+# [Placeholder — confirm exact entry command after Phase 7 initialization]
+uv run streamlit run src/returns_volatility_dashboard/app.py
 ```
-# Example
-python main.py
-```
-
-## 8.2. Usage Examples
-
-[Provide practical usage examples, commands, code snippets, input/output examples, or operating procedures.]
-
-### Example 1: [Use Case]
-
-```
-# Example code
-```
-
-### Example 2: [Use Case]
-
-```
-# Example code
-```
-
-## 8.3. Input & Output
-
-[Describe the expected input formats, processing behavior, and resulting outputs.]
 
 ---
 
 # 9. Configuration
 
-[Explain configurable parameters, environment variables, configuration files, and customization options.]
-
-| Parameter     | Description   | Default Value |
-| ------------- | ------------- | ------------- |
-| [PARAMETER_1] | [Description] | [Value]       |
-| [PARAMETER_2] | [Description] | [Value]       |
-
-_Include only parameters relevant to the project._
+| Parameter      | Description                         | Default Value                   |
+| -------------- | ----------------------------------- | ------------------------------- |
+| Tickers        | Equities to compare                 | `BBCA.JK`, `GOOGL`              |
+| Benchmark      | Reference index ticker              | `^JKSE` (IHSG)                  |
+| Lookback       | Default historical date range       | 3 years                         |
+| Frequency      | Resampling frequency                | Daily (`D`)                     |
+| Price Basis    | `Close` or `Adj Close`              | `Adj Close`                     |
+| Missing Data   | Alignment policy (`drop` / `ffill`) | `drop`                          |
+| Return Type    | `simple` or `log`                   | `simple`                        |
+| Annualization  | Periods per year                    | `252` (D) / `52` (W) / `12` (M) |
+| Rolling Window | Observations per rolling window     | `21` (D) / `12` (W) / `12` (M)  |
+| Cache TTL      | Streamlit `yfinance` cache lifetime | `3600` seconds (1 hour)         |
 
 ---
 
 # 10. Project Structure
 
-Provide an overview of the repository's directory and file organization.
-
-```
-project-name/
+```text
+returns-volatility-dashboard/
 ├── src/
-│   └── ...
+│   └── returns_volatility_dashboard/
+│       ├── __init__.py
+│       ├── data.py
+│       ├── metrics.py
+│       ├── charts.py
+│       └── app.py
 ├── tests/
-│   └── ...
 ├── docs/
-│   └── ...
-├── examples/
-│   └── ...
+│   ├── PROJECT_SPECIFICATION.md
+│   ├── PROJECT_CODING_STANDARDS.md
+│   └── adr/
+├── AGENTS.md
+├── SOFTWARE_DEVELOPMENT_GUIDELINES.md
 ├── README.md
 ├── LICENSE
-└── [configuration files]
+├── uv.lock
+└── pyproject.toml
 ```
-
-Explain important directories and files when necessary.
-
-| Directory / File | Description                                 |
-| ---------------- | ------------------------------------------- |
-| `src/`           | Main source code                            |
-| `tests/`         | Automated tests and validation              |
-| `docs/`          | Project documentation                       |
-| `examples/`      | Usage examples                              |
-| `README.md`      | Project introduction and usage instructions |
 
 ---
 
 # 11. Documentation
-
-Provide links to additional project documentation.
 
 | Document                                                              | Description                                                         |
 | --------------------------------------------------------------------- | ------------------------------------------------------------------- |
@@ -255,99 +174,55 @@ Provide links to additional project documentation.
 
 # 12. Testing & Validation
 
-## 12.1. Running Tests
-
-[Explain how to execute the project's tests.]
-
-```
-# Example
-pytest
+```bash
+pytest --cov=returns_volatility_dashboard --cov-report=term-missing
+ruff check .
 ```
 
-## 12.2. Validation Methodology
-
-[Describe the methods used to verify the correctness, reliability, performance, or accuracy of the project.]
-
-## 12.3. Results
-
-[Summarize relevant test results, benchmarks, measurements, or experimental findings.]
-
-_For research and engineering projects, include relevant evaluation metrics and experimental conditions._
+Target: `>85%` coverage on `src/returns_volatility_dashboard/` calculation modules with zero live network calls in unit tests.
 
 ---
 
 # 13. Deployment
 
-_Applicable to projects that require deployment, distribution, or physical implementation._
-
-[Explain how to deploy, publish, distribute, flash, assemble, or otherwise make the project operational.]
+Target platform: **Streamlit Community Cloud** connected to this GitHub repository, with a custom domain/redirect configured via **Cloudflare**. Exact deployment link and steps will be finalized after deployment.
 
 ---
 
 # 14. Limitations
 
-Document known limitations, restrictions, and unresolved issues.
-
-- [Limitation 1]
-- [Limitation 2]
-- [Limitation 3]
+- Not investment advice; strictly educational and analytical.
+- Multi-currency equities (e.g., IDR `BBCA.JK` and USD `GOOGL`) are not FX-converted in v1.
+- Relies on Yahoo Finance data availability via `yfinance`.
 
 ---
 
 # 15. Roadmap
 
-List planned improvements, features, and development milestones.
-
-- [Planned feature / improvement 1]
-- [Planned feature / improvement 2]
-- [Planned feature / improvement 3]
-- [Completed feature / milestone]
+- [ ] v1: Core library, `pytest` suite (`>85%` coverage), Streamlit + Plotly dashboard, public deployment.
+- [ ] v2: Correlation matrix, CSV/report export, Sharpe/Sortino ratios, rolling Beta / tracking error.
 
 ---
 
 # 16. Contributing
 
-Contributions, suggestions, bug reports, and improvements are welcome.
-
-## 16.1. How to Contribute
-
 1. Fork the repository.
 2. Create a new branch for your changes.
-3. Implement your changes.
-4. Run relevant tests and validation.
-5. Commit your changes with a descriptive message.
-6. Submit a pull request.
-
-## 16.2. Reporting Issues
-
-[Explain how users can report bugs, request features, or submit feedback.]
+3. Implement changes following `docs/PROJECT_CODING_STANDARDS.md`.
+4. Run `uv run pytest` and `uv run ruff check .`.
+5. Submit a pull request.
 
 ---
 
 # 17. License
 
-This project is distributed under the [LICENSE NAME](LICENSE) License.
-
-See the `LICENSE` file for more information.
+This project is distributed under the [MIT](LICENSE) License.
 
 ---
 
-# 18. Acknowledgements
+# 18. Contact
 
-[Credit individuals, organizations, open-source projects, datasets, research papers, or other resources that contributed to the project.]
+**Author:** Agra Yuda
 
----
-
-# 19. Contact
-
-**Author:** [Your Name]
-
-- GitHub: [GitHub Profile]
-- Email: [Email Address]
-- Website / Portfolio: [Website URL]
-
-For questions, suggestions, or collaboration inquiries, feel free to reach out.
-
----
-
-**END OF DOCUMENT**
+- GitHub: https://github.com/agrahub
+- Email: hub.agrayuda@gmail.com
