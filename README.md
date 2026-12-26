@@ -59,8 +59,8 @@ Technical recruiters, hiring managers, quantitative finance beginners, and retai
 
 # 3. Demo / Screenshots
 
-- **Live Demo:** `[TBD — Streamlit Community Cloud / Cloudflare custom domain URL after deployment]`
-- **Screenshots:** `[TBD — Add screenshots after UI implementation]`
+- **Live Demo:** [https://volda.yudaworks.com](https://volda.yudaworks.com)
+- **Screenshots:** ![Dashboard Overview](docs/assets/overview.png)
 
 ---
 
