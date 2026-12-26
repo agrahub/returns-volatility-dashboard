@@ -179,28 +179,31 @@ def main() -> None:
         )
         frequency: Frequency = frequency_label_map[freq_choice]
 
-        price_basis: PriceBasis = st.selectbox(
+        price_basis: PriceBasis = st.radio(
             "Price Basis",
             ["Adj Close", "Close"],
             index=0,
+            horizontal=True,
             help=(
                 "'Adj Close' adjusts for dividends and stock splits (recommended). "
                 "'Close' uses the raw closing price printed each period."
             ),
         )
-        missing_data: MissingDataPolicy = st.selectbox(
+        missing_data: MissingDataPolicy = st.radio(
             "Missing Data Alignment",
             ["drop", "ffill"],
             index=0,
+            horizontal=True,
             help=(
                 "'drop' keeps only dates present for all tickers (inner join). "
                 "'ffill' forward-fills holidays across the union date index."
             ),
         )
-        return_method: ReturnMethod = st.selectbox(
+        return_method: ReturnMethod = st.radio(
             "Return Type",
             ["simple", "log"],
             index=0,
+            horizontal=True,
             help=(
                 "'simple' is the intuitive percentage change (P1/P0 - 1). "
                 "'log' uses natural log ln(P1/P0), common in quant modeling."
