@@ -94,7 +94,7 @@ def _render_glossary_tab() -> None:
     st.subheader("3. Cumulative Return & Wealth Index")
     st.latex(
         r"R_{\text{cum}, t} = \prod_{i=1}^{t}(1 + r_i) - 1"
-        r"\quad \text{(simple)}, \qquad"
+        r"\quad \text{(simple)}, \qquad "
         r"R_{\text{cum}, t} = \exp\left(\sum_{i=1}^{t} r_i\right) - 1"
         r"\quad \text{(log)}"
     )
