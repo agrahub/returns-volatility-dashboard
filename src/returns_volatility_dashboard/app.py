@@ -265,6 +265,11 @@ def main() -> None:
         return
 
     st.subheader("Summary Metrics")
+    st.caption(
+        "**Annualized Return** tells you how fast your money grew per year, "
+        "**Volatility** tells you how bumpy the ride was, and "
+        "**Max Drawdown** tells you how deep the worst drop was."
+    )
     cols = st.columns(len(summary.index))
     for col_widget, ticker in zip(cols, summary.index, strict=False):
         with col_widget:
