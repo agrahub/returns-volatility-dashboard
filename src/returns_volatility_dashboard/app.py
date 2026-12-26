@@ -54,6 +54,79 @@ def _load_cached_prices(
     )
 
 
+def _render_glossary_tab() -> None:
+    """Render plain-English explanations and exact formulas."""
+    st.markdown(
+        "Use this tab as a quick reference for how every number and chart "
+        "in the dashboard is calculated."
+    )
+
+    st.subheader("1. Price Basis & Alignment")
+    st.markdown(
+        "- **Adjusted Close (`Adj Close`):** Historical price adjusted for "
+        "stock splits and dividends, giving a truer picture of total "
+        "shareholder return.\n"
+        "- **Raw Close (`Close`):** The actual closing price printed on "
+        "each trading day.\n"
+        "- **Missing Data Alignment:** `drop` keeps only dates where *all* "
+        "tickers traded (inner join). `ffill` carries the last known price "
+        "forward across holidays (useful when comparing different countries "
+        "like Indonesia and the US)."
+    )
+
+    st.subheader("2. Period Returns")
+    col_simple, col_log = st.columns(2)
+    with col_simple:
+        st.markdown("**Simple Return (default)**")
+        st.latex(r"r_t = \frac{P_t}{P_{t-1}} - 1")
+        st.caption(
+            "Intuitive percentage gain or loss from one period to the next. "
+            "Easy to read and exact for combining assets in a portfolio."
+        )
+    with col_log:
+        st.markdown("**Log (Continuously Compounded) Return**")
+        st.latex(r"r_t = \ln\left(\frac{P_t}{P_{t-1}}\right)")
+        st.caption(
+            "Symmetric for gains and losses and additive across time "
+            "(sum of log returns equals total log return). Common in quant modeling."
+        )
+
+    st.subheader("3. Cumulative Return & Wealth Index")
+    st.latex(
+        r"R_{\text{cum}, t} = \prod_{i=1}^{t}(1 + r_i) - 1"
+        r"\quad \text{(simple)}, \qquad"
+        r"R_{\text{cum}, t} = \exp\left(\sum_{i=1}^{t} r_i\right) - 1"
+        r"\quad \text{(log)}"
+    )
+    st.caption(
+        "Shows total growth from day one of the selected window. "
+        "A value of +50% means $1 invested at the start grew to $1.50."
+    )
+
+    st.subheader("4. Annualized Return (CAGR)")
+    st.latex(r"\text{CAGR} = (1 + R_{\text{cum}})^{A / N} - 1")
+    st.caption(
+        "Smooths total growth into a yearly rate assuming steady compounding. "
+        "`A` is periods per year (252 daily, 52 weekly, 12 monthly) and "
+        "`N` is the number of observed return periods."
+    )
+
+    st.subheader("5. Annualized Volatility")
+    st.latex(r"\sigma_{\text{ann}} = \text{std}(r, \text{ddof}=1) \times \sqrt{A}")
+    st.caption(
+        "Measures how widely returns bounce around their average, scaled to "
+        "a yearly basis. `ddof=1` uses the sample standard deviation (dividing "
+        "by N−1). Higher volatility means larger, more unpredictable price swings."
+    )
+
+    st.subheader("6. Maximum Drawdown (MDD)")
+    st.latex(r"\text{MDD} = \min_t \left(\frac{W_t}{\max_{s \le t} W_s} - 1\right)")
+    st.caption(
+        "The worst peak-to-trough percentage drop during the selected window. "
+        "If an asset hit 120 and later fell to 90 before recovering, MDD is -25%."
+    )
+
+
 def main() -> None:
     st.set_page_config(
         page_title="Returns Volatility Dashboard",
@@ -78,7 +151,10 @@ def main() -> None:
         raw_benchmark = st.text_input(
             "Benchmark Ticker",
             value=DEFAULT_BENCHMARK,
-            help="Reference index ticker (e.g., ^JKSE, ^GSPC).",
+            help=(
+                "Reference market index to compare against "
+                "(e.g., ^JKSE for IHSG, ^GSPC for S&P 500)."
+            ),
         )
 
         today = date.today()
@@ -92,13 +168,25 @@ def main() -> None:
             "Weekly": "W",
             "Monthly": "M",
         }
-        freq_choice = st.selectbox("Data Frequency", list(frequency_label_map), index=0)
+        freq_choice = st.selectbox(
+            "Data Frequency",
+            list(frequency_label_map),
+            index=0,
+            help=(
+                "How often prices are sampled. Daily shows the most detail; "
+                "weekly and monthly smooth out short-term noise."
+            ),
+        )
         frequency: Frequency = frequency_label_map[freq_choice]
 
         price_basis: PriceBasis = st.selectbox(
             "Price Basis",
             ["Adj Close", "Close"],
             index=0,
+            help=(
+                "'Adj Close' adjusts for dividends and stock splits (recommended). "
+                "'Close' uses the raw closing price printed each period."
+            ),
         )
         missing_data: MissingDataPolicy = st.selectbox(
             "Missing Data Alignment",
@@ -113,6 +201,10 @@ def main() -> None:
             "Return Type",
             ["simple", "log"],
             index=0,
+            help=(
+                "'simple' is the intuitive percentage change (P1/P0 - 1). "
+                "'log' uses natural log ln(P1/P0), common in quant modeling."
+            ),
         )
 
         default_ann = DEFAULT_ANNUALIZATION_FACTORS[frequency]
@@ -123,6 +215,10 @@ def main() -> None:
                 max_value=366,
                 value=default_ann,
                 step=1,
+                help=(
+                    "Number of trading periods in a year used to scale returns "
+                    "and volatility (defaults: 252 daily, 52 weekly, 12 monthly)."
+                ),
             )
         )
 
@@ -134,6 +230,11 @@ def main() -> None:
                 max_value=500,
                 value=default_window,
                 step=1,
+                help=(
+                    "How many past periods are included in each rolling "
+                    "volatility calculation. Shorter windows react faster; "
+                    "longer windows are smoother."
+                ),
             )
         )
 
@@ -171,27 +272,46 @@ def main() -> None:
             st.metric(
                 "Annualized Return (CAGR)",
                 f"{summary.loc[ticker, 'annualized_return']:.2%}",
+                help="Geometric yearly growth rate assuming compounding.",
             )
             st.metric(
                 "Annualized Volatility",
                 f"{summary.loc[ticker, 'annualized_volatility']:.2%}",
+                help=(
+                    "How widely prices swing up and down on a yearly basis "
+                    "(sample std dev, ddof=1, scaled by sqrt(periods/year))."
+                ),
             )
             st.metric(
                 "Max Drawdown",
                 f"{summary.loc[ticker, 'max_drawdown']:.2%}",
+                help="Worst peak-to-trough percentage drop over this date range.",
             )
+
+    # Dynamic plain-English takeaway
+    best_ticker = str(summary["annualized_return"].idxmax())
+    best_cagr = float(summary.loc[best_ticker, "annualized_return"])
+    riskiest_ticker = str(summary["annualized_volatility"].idxmax())
+    riskiest_vol = float(summary.loc[riskiest_ticker, "annualized_volatility"])
+    st.info(
+        f"**Quick takeaway:** Over this window, **{best_ticker}** had the highest "
+        f"annualized return ({best_cagr:.2%}/yr), while **{riskiest_ticker}** "
+        f"experienced the widest price swings "
+        f"({riskiest_vol:.2%} annualized volatility)."
+    )
 
     with st.expander("View Summary Table", expanded=False):
         formatted = summary.map(lambda x: f"{x:.2%}")
         st.dataframe(formatted, width="stretch")
 
-    tab_prices, tab_cum, tab_ret, tab_vol, tab_hist = st.tabs(
+    tab_prices, tab_cum, tab_ret, tab_vol, tab_hist, tab_glossary = st.tabs(
         [
             "Prices",
             "Cumulative Returns",
             "Period Returns",
             "Rolling Volatility",
             "Distribution",
+            "Glossary & Methodology",
         ]
     )
 
@@ -200,16 +320,39 @@ def main() -> None:
             build_price_chart(prices, price_basis=price_basis),
             width="stretch",
         )
+        with st.expander("How to read this chart"):
+            st.markdown(
+                f"Plots each ticker's **{price_basis}** in its **native currency** "
+                "(e.g., IDR for `BBCA.JK`, USD for `GOOGL`). Because currencies and "
+                "price levels differ, use **Cumulative Returns** to compare "
+                "performance fairly across tickers."
+            )
+
     with tab_cum:
         st.plotly_chart(
             build_cumulative_returns_chart(cum_returns, method=return_method),
             width="stretch",
         )
+        with st.expander("How to read this chart"):
+            st.markdown(
+                "Shows total percentage gain or loss since the **first date** in your "
+                "selected window. Every ticker starts at `0%`, making it the fairest "
+                "way to compare growth between different stocks and benchmarks."
+            )
+
     with tab_ret:
         st.plotly_chart(
             build_returns_chart(returns, method=return_method),
             width="stretch",
         )
+        with st.expander("How to read this chart"):
+            st.markdown(
+                f"Displays individual **{freq_choice.lower()}** {return_method} "
+                "returns around the dashed `0%` line. Tall spikes above or below "
+                "zero signal unusually large moves (earnings, macro news, or "
+                "market shocks)."
+            )
+
     with tab_vol:
         try:
             rolling_vol = compute_rolling_volatility(
@@ -226,13 +369,30 @@ def main() -> None:
                 ),
                 width="stretch",
             )
+            with st.expander("How to read this chart"):
+                st.markdown(
+                    f"Tracks annualized volatility over a sliding window of "
+                    f"**{rolling_window} {freq_choice.lower()} observations**. "
+                    "Rising lines mean turbulence is increasing; flat, low lines "
+                    "indicate calmer trading periods."
+                )
         except ValueError as exc:
             st.warning(str(exc))
+
     with tab_hist:
         st.plotly_chart(
             build_returns_histogram(returns, method=return_method),
             width="stretch",
         )
+        with st.expander("How to read this chart"):
+            st.markdown(
+                "Groups period returns into buckets so you can see how often small vs. "
+                "extreme moves occur. A **wider** bell means higher volatility; bars "
+                "far to the left or right highlight rare **tail-risk** days."
+            )
+
+    with tab_glossary:
+        _render_glossary_tab()
 
 
 if __name__ == "__main__":
