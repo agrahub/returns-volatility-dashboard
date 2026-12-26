@@ -4,7 +4,7 @@
 >
 > **Standard reference:** ISO/IEC/IEEE 29148:2018 — Requirements Engineering.
 >
-> **Document status:** Draft
+> **Document status:** Completed
 
 ---
 
@@ -15,7 +15,7 @@
 | Project Name     | Returns Volatility Dashboard                            |
 | Project ID       | PRJ-001                                                 |
 | Document Version | 1.0.0                                                   |
-| Document Status  | Draft                                                   |
+| Document Status  | Completed                                               |
 | Author           | Agra Yuda                                               |
 | Created Date     | 2026-12-26                                              |
 | Last Updated     | 2026-12-26                                              |

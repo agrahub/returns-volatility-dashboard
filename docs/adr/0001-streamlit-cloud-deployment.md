@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-26
-- **Deciders:** Agra Yuda
+- **Deciders:** Agra Yuda (`agrahub`)
 
 ## Context
 

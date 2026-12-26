@@ -7,7 +7,7 @@
 | Document Name    | Project Coding Standards     |
 | Project Name     | Returns Volatility Dashboard |
 | Document Version | 1.0.0                        |
-| Status           | Draft                        |
+| Status           | Completed                    |
 | Last Updated     | 2026-12-26                   |
 | Maintained By    | Agra Yuda                    |
 
