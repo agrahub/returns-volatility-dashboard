@@ -50,7 +50,7 @@ typeCheckingMode = "standard"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-v"
+addopts = "--cov=returns_volatility_dashboard --cov-report=term-missing"
 
 [tool.coverage.run]
 omit = ["src/returns_volatility_dashboard/app.py"]
